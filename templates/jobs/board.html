@@ -1,0 +1,290 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col">
+        <h1 class="display-6 fw-bold">Job Board</h1>
+    </div>
+    <div class="col-md-5">
+        <div class="input-group shadow-sm">
+            <input type="text" id="job-search" class="form-control border-0" placeholder="Search by title, skills, or company..." onkeyup="if(event.key === 'Enter') loadJobs()">
+            <button class="btn btn-primary" onclick="loadJobs()"><i class="fas fa-search"></i></button>
+        </div>
+    </div>
+    <div class="col-auto">
+        <button id="post-job-btn" class="btn btn-primary d-none" data-bs-toggle="modal" data-bs-target="#postJobModal">
+            <i class="fas fa-plus me-2"></i> Post New Job
+        </button>
+    </div>
+</div>
+
+<div class="row g-4" id="jobs-container">
+    <!-- Jobs populated via JS -->
+</div>
+
+<!-- Modal for Job Details / Apply -->
+<div class="modal fade" id="jobModal" tabindex="-1" aria-labelledby="jobModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="modal-title">Job Title</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-primary fw-bold mb-3" id="modal-company">Company Name</p>
+                <div class="mb-3">
+                    <h6 class="fw-bold">Description</h6>
+                    <p class="text-muted small" id="modal-desc"></p>
+                </div>
+                <div class="mb-3">
+                    <h6 class="fw-bold">Requirements</h6>
+                    <p class="text-muted small" id="modal-req"></p>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-light text-dark border" id="modal-salary"></span>
+                    <span class="badge bg-warning text-dark" id="modal-deadline"></span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" id="apply-btn" class="btn btn-primary">Apply Now</button>
+            </div>
+        </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for Post Job -->
+<div class="modal fade" id="postJobModal" tabindex="-1" aria-labelledby="postJobModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content glass-panel border-0">
+            <div class="modal-header border-bottom-0">
+                <h5 class="modal-title fw-bold text-primary"><i class="fas fa-briefcase me-2"></i>Post New Job</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="post-job-form">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Company Name *</label>
+                            <input type="text" class="form-control bg-light" id="job-company-name" placeholder="Enter your company name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Job Title *</label>
+                            <input type="text" class="form-control bg-light" id="job-title" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Salary Range</label>
+                            <input type="text" class="form-control bg-light" id="job-salary" placeholder="e.g. $80,000 - $100,000">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Description *</label>
+                            <textarea class="form-control bg-light" id="job-description" rows="3" required></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Requirements *</label>
+                            <textarea class="form-control bg-light" id="job-requirements" rows="2" required></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Required Skills</label>
+                            <select multiple class="form-select bg-light border-0 shadow-sm" id="job-skills" style="height: 100px;">
+                                <!-- Populated via JS -->
+                            </select>
+                            <small class="text-muted">Hold CTRL (or CMD on Mac) to select multiple skills.</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary small text-uppercase"><i class="fas fa-graduation-cap me-1"></i> Minimum GPA</label>
+                            <input type="number" step="0.1" class="form-control bg-light" id="job-min-gpa" value="0.0">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-primary small text-uppercase"><i class="fas fa-user-check me-1"></i> Minimum Attendance %</label>
+                            <input type="number" step="0.1" class="form-control bg-light" id="job-min-attendance" value="0.0">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Location</label>
+                            <input type="text" class="form-control bg-light" id="job-location">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-warning small text-uppercase"><i class="fas fa-clock me-1"></i> Application Deadline *</label>
+                            <input type="date" class="form-control bg-light" id="job-deadline" required>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-top-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="submit-job-btn" onclick="submitJob()">Publish Job</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    if (!token) {
+        window.location.href = "{% url 'login' %}";
+    }
+
+    if (role === 'company') {
+        document.getElementById('post-job-btn').classList.remove('d-none');
+    }
+
+    const jobModal = new bootstrap.Modal(document.getElementById('jobModal'));
+    const postJobModal = new bootstrap.Modal(document.getElementById('postJobModal'));
+
+    async function loadSkills() {
+        const res = await fetchAPI('/api/skills/');
+        if (res.ok) {
+            let data = await res.json();
+            if (data.results !== undefined) data = data.results;
+            const skillSelect = document.getElementById('job-skills');
+            skillSelect.innerHTML = '';
+            data.forEach(skill => {
+                skillSelect.innerHTML += `<option value="${skill.id}">${skill.name}</option>`;
+            });
+        }
+    }
+
+    async function loadJobs() {
+        const query = document.getElementById('job-search') ? document.getElementById('job-search').value : '';
+        const url = query ? `/api/jobs/?search=${query}` : '/api/jobs/';
+        
+        const res = await fetchAPI(url);
+        if (res.ok) {
+            let jobs = await res.json();
+            // Handle DRF Pagination
+            if (jobs.results !== undefined) {
+                jobs = jobs.results;
+            }
+            
+            const container = document.getElementById('jobs-container');
+            container.innerHTML = '';
+            
+            if (jobs.length === 0) {
+                container.innerHTML = getEmptyStateDiv('No jobs available at the moment.', 'fa-search');
+                return;
+            }
+
+            jobs.forEach(job => {
+                container.innerHTML += `
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card h-100 shadow-sm border-0 job-card">
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title fw-bold text-dark">${job.title}</h5>
+                                <h6 class="card-subtitle mb-3 text-primary fw-bold">${job.company.company_name}</h6>
+                                <p class="card-text text-muted small" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">${job.description}</p>
+                                <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                                    <span class="text-muted small"><i class="far fa-clock me-1"></i> ${job.deadline}</span>
+                                    <button onclick='openModal(${JSON.stringify(job).replace(/'/g, "&#39;")})' class="btn btn-sm btn-outline-primary">View Details &rarr;</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+    }
+
+    let currentJobId = null;
+
+    function openModal(job) {
+        currentJobId = job.id;
+        document.getElementById('modal-title').innerText = job.title;
+        document.getElementById('modal-company').innerText = job.company.company_name;
+        document.getElementById('modal-desc').innerText = job.description;
+        document.getElementById('modal-req').innerText = job.requirements;
+        document.getElementById('modal-salary').innerText = job.salary ? `Salary: ${job.salary}` : 'Salary: Not specified';
+        document.getElementById('modal-deadline').innerText = `Deadline: ${job.deadline}`;
+        
+        const applyBtn = document.getElementById('apply-btn');
+        if (role === 'student') {
+            applyBtn.classList.remove('d-none');
+            applyBtn.onclick = () => applyJob(job.id);
+        } else {
+            applyBtn.classList.add('d-none');
+        }
+
+        jobModal.show();
+    }
+
+    async function applyJob(jobId) {
+        const applyBtn = document.getElementById('apply-btn');
+        applyBtn.innerText = 'Applying...';
+        applyBtn.disabled = true;
+
+        const res = await fetchAPI('/api/applications/', {
+            method: 'POST',
+            body: JSON.stringify({ job_id: jobId })
+        });
+
+        if (res.ok) {
+            alert('Applied successfully!');
+            jobModal.hide();
+        } else {
+            alert('Failed to apply. You might have already applied or profile is incomplete.');
+        }
+        applyBtn.innerText = 'Apply Now';
+        applyBtn.disabled = false;
+    }
+
+    async function submitJob() {
+        const btn = document.getElementById('submit-job-btn');
+        btn.innerText = 'Publishing...';
+        btn.disabled = true;
+
+        const skillSelect = document.getElementById('job-skills');
+        const selectedSkills = Array.from(skillSelect.selectedOptions).map(opt => parseInt(opt.value));
+
+        const payload = {
+            company_name: document.getElementById('job-company-name').value,
+            title: document.getElementById('job-title').value,
+            description: document.getElementById('job-description').value,
+            requirements: document.getElementById('job-requirements').value,
+            salary: document.getElementById('job-salary').value,
+            location: document.getElementById('job-location').value,
+            minimum_gpa: parseFloat(document.getElementById('job-min-gpa').value || 0),
+            minimum_attendance: parseFloat(document.getElementById('job-min-attendance').value || 0),
+            deadline: document.getElementById('job-deadline').value,
+            required_skills_ids: selectedSkills
+        };
+
+        if (!payload.title || !payload.description || !payload.deadline || !payload.company_name) {
+            alert("Please fill all required fields, including Company Name.");
+            btn.innerText = 'Publish Job';
+            btn.disabled = false;
+            return;
+        }
+
+        const res = await fetchAPI('/api/jobs/', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+            postJobModal.hide();
+            document.getElementById('post-job-form').reset();
+            loadJobs();
+        } else {
+            alert('Failed to post job. Please verify your data.');
+        }
+
+        btn.innerText = 'Publish Job';
+        btn.disabled = false;
+    }
+
+    if (role === 'company') {
+        loadSkills();
+    }
+    loadJobs();
+</script>
+<style>
+    .job-card {
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+    .job-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+    }
+</style>
+{% endblock %}

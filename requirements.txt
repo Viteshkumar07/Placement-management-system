@@ -1,0 +1,15 @@
+Django>=4.2,<6.1
+djangorestframework
+djangorestframework-simplejwt
+django-cors-headers
+python-dotenv
+psycopg2-binary
+dj-database-url
+pdfplumber
+Pillow
+whitenoise
+gunicorn
+spacy
+scikit-learn
+drf-spectacular
+django-filter

@@ -1,0 +1,477 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="display-6 fw-bold" id="dashboard-title">Dashboard</h1>
+    </div>
+</div>
+
+<!-- Admin Dashboard Content -->
+<div id="admin-dashboard" class="d-none">
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm card-hover h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="text-muted text-uppercase mb-0 fw-bold">Total Students</h6>
+                        <div class="bg-primary bg-opacity-10 text-primary p-2 rounded"><i class="fas fa-users"></i></div>
+                    </div>
+                    <h2 class="display-5 fw-bold mb-0 text-dark" id="stat-students">-</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm card-hover h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="text-muted text-uppercase mb-0 fw-bold">Active Companies</h6>
+                        <div class="bg-success bg-opacity-10 text-success p-2 rounded"><i class="fas fa-building"></i></div>
+                    </div>
+                    <h2 class="display-5 fw-bold mb-0 text-dark" id="stat-companies">-</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm card-hover h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="text-muted text-uppercase mb-0 fw-bold">Total Jobs</h6>
+                        <div class="bg-warning bg-opacity-10 text-warning p-2 rounded"><i class="fas fa-briefcase"></i></div>
+                    </div>
+                    <h2 class="display-5 fw-bold mb-0 text-dark" id="stat-jobs">-</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm card-hover h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="text-muted text-uppercase mb-0 fw-bold">Placements</h6>
+                        <div class="bg-danger bg-opacity-10 text-danger p-2 rounded"><i class="fas fa-file-contract"></i></div>
+                    </div>
+                    <h2 class="display-5 fw-bold mb-0 text-dark" id="stat-applications">-</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Application Status</h5>
+                    <div style="position: relative; height:300px; width:100%">
+                        <canvas id="applicationsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Export Reports</h5>
+                    <div class="d-grid gap-3">
+                        <button onclick="exportCSV('applications')" class="btn btn-primary text-start">
+                            <i class="fas fa-file-csv me-2"></i> Export Applications CSV
+                        </button>
+                        <button onclick="exportCSV('jobs')" class="btn btn-outline-primary text-start">
+                            <i class="fas fa-file-csv me-2"></i> Export Jobs CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Recent Activities</h5>
+                    <ul class="list-group list-group-flush" id="admin-activities-list">
+                        <!-- Populated via JS -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Student Dashboard Content -->
+<div id="student-dashboard" class="d-none">
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <h5 class="card-title mb-4">My Applications</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Company</th>
+                            <th>Role</th>
+                            <th>Eligibility</th>
+                            <th>AI Match Score</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="student-applications-list" class="fade-in-up">
+                        <!-- Populated via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scheduled Interviews -->
+    <div class="card border-0 shadow-sm mt-4">
+        <div class="card-body">
+            <h5 class="card-title mb-4">Scheduled Interviews</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Company</th>
+                            <th>Role</th>
+                            <th>Round</th>
+                            <th>Date & Time</th>
+                            <th>Link</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="student-interviews-list" class="fade-in-up">
+                        <!-- Populated via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Company Dashboard Content -->
+<div id="company-dashboard" class="d-none">
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <h5 class="card-title mb-4">Applicants</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Student Profile</th>
+                            <th>Applied Role</th>
+                            <th>Eligibility (GPA/Att.)</th>
+                            <th>AI Match Score</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="company-applications-list" class="fade-in-up">
+                        <!-- Populated via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for Scheduling Interview -->
+<div class="modal fade" id="scheduleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-panel border-0">
+            <div class="modal-header border-bottom-0">
+                <h5 class="modal-title fw-bold text-primary"><i class="fas fa-calendar-alt me-2"></i>Schedule Interview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="schedule-form">
+                    <input type="hidden" id="schedule-app-id">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Round Type</label>
+                        <select class="form-select bg-light" id="schedule-round">
+                            <option value="aptitude">Aptitude Test</option>
+                            <option value="technical" selected>Technical Round</option>
+                            <option value="hr">HR Round</option>
+                            <option value="group_discussion">Group Discussion</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Date & Time</label>
+                        <input type="datetime-local" class="form-control bg-light" id="schedule-time" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Meeting Link (Optional)</label>
+                        <input type="url" class="form-control bg-light" id="schedule-link" placeholder="https://zoom.us/j/123...">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-top-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="submit-schedule-btn" onclick="submitSchedule()">Confirm Schedule</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    if (!token) {
+        window.location.href = "{% url 'login' %}";
+    }
+
+    document.getElementById('dashboard-title').innerText = `${username}'s Dashboard`;
+
+    const scheduleModal = new bootstrap.Modal(document.getElementById('scheduleModal'));
+
+    async function loadDashboard() {
+        if (role === 'admin') {
+            document.getElementById('admin-dashboard').classList.remove('d-none');
+            loadAdminData();
+        } else if (role === 'student') {
+            document.getElementById('student-dashboard').classList.remove('d-none');
+            loadStudentData();
+        } else if (role === 'company') {
+            document.getElementById('company-dashboard').classList.remove('d-none');
+            loadCompanyData();
+        }
+    }
+
+    async function loadAdminData() {
+        const res = await fetchAPI('/api/accounts/admin/analytics/');
+        if (res.ok) {
+            const data = await res.json();
+            document.getElementById('stat-students').innerText = data.total_students;
+            document.getElementById('stat-companies').innerText = data.total_companies;
+            document.getElementById('stat-jobs').innerText = data.total_jobs;
+            document.getElementById('stat-applications').innerText = data.total_applications;
+
+            // Render chart
+            const ctx = document.getElementById('applicationsChart').getContext('2d');
+            const labels = data.applications_by_status.map(i => i.status.toUpperCase());
+            const counts = data.applications_by_status.map(i => i.count);
+            
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: counts,
+                        backgroundColor: ['#0d6efd', '#198754', '#dc3545', '#ffc107'],
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+            // Render activities (Fetch activities endpoint if created, or omit for now since we didn't add the endpoint)
+            // Assuming we added it to the analytics response
+            if(data.recent_activities) {
+                const actList = document.getElementById('admin-activities-list');
+                actList.innerHTML = '';
+                data.recent_activities.forEach(act => {
+                    actList.innerHTML += `<li class="list-group-item px-0">
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-bold">${act.user}</span>
+                            <small class="text-muted">${new Date(act.timestamp).toLocaleDateString()}</small>
+                        </div>
+                        <p class="mb-0 text-muted small">${act.action}</p>
+                    </li>`;
+                });
+                if(data.recent_activities.length === 0) {
+                    actList.innerHTML = `<li class="list-group-item text-muted text-center border-0">No recent activities</li>`;
+                }
+            }
+        }
+    }
+
+    async function exportCSV(type) {
+        window.location.href = `/api/accounts/admin/export/?type=${type}`;
+    }
+
+    async function loadStudentData() {
+        const res = await fetchAPI('/api/applications/');
+        if (res.ok) {
+            let data = await res.json();
+            if (data.results !== undefined) {
+                data = data.results;
+            }
+            const tbody = document.getElementById('student-applications-list');
+            tbody.innerHTML = '';
+            
+            if (data.length === 0) {
+                tbody.innerHTML = getEmptyState('You have not applied to any jobs yet.', 'fa-folder-open');
+                return;
+            }
+
+            data.forEach(app => {
+                let badgeClass = 'badge-info';
+                if(app.status === 'shortlisted') badgeClass = 'badge-success';
+                if(app.status === 'rejected') badgeClass = 'badge-danger';
+                if(app.status === 'applied') badgeClass = 'badge-info';
+                
+                let eligibilityBadge = app.eligibility_status ? 
+                    '<span class="badge badge-success"><i class="fas fa-check-circle me-1"></i> Eligible</span>' : 
+                    '<span class="badge badge-danger"><i class="fas fa-times-circle me-1"></i> Not Eligible</span>';
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="fw-bold">${app.job.company.company_name}</td>
+                        <td>${app.job.title}</td>
+                        <td>${eligibilityBadge}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <span class="fw-bold me-2 ${app.match_percentage > 75 ? 'text-success' : 'text-warning'}">${app.match_percentage}%</span>
+                                <div class="progress flex-grow-1" style="height: 6px;">
+                                    <div class="progress-bar ${app.match_percentage > 75 ? 'bg-success' : 'bg-warning'}" role="progressbar" style="width: ${app.match_percentage}%"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="status-badge ${badgeClass}">
+                                ${app.status}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Fetch Interviews
+        const intRes = await fetchAPI('/api/interviews/');
+        if (intRes.ok) {
+            let interviews = await intRes.json();
+            if (interviews.results !== undefined) interviews = interviews.results;
+            const tbodyInt = document.getElementById('student-interviews-list');
+            tbodyInt.innerHTML = '';
+            
+            if (interviews.length === 0) {
+                tbodyInt.innerHTML = getEmptyState('No interviews scheduled yet.', 'fa-calendar-times');
+                return;
+            }
+
+            interviews.forEach(intv => {
+                let badgeClass = 'badge-warning';
+                if(intv.status === 'completed') badgeClass = 'badge-success';
+                if(intv.status === 'cancelled') badgeClass = 'badge-danger';
+                
+                let linkHtml = intv.meeting_link ? `<a href="${intv.meeting_link}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="fas fa-video me-1"></i> Join</a>` : '<span class="text-muted small">TBA</span>';
+
+                tbodyInt.innerHTML += `
+                    <tr>
+                        <td class="fw-bold">${intv.application_details.job.company.company_name}</td>
+                        <td>${intv.application_details.job.title}</td>
+                        <td class="text-capitalize">${intv.round_type.replace('_', ' ')}</td>
+                        <td>${new Date(intv.scheduled_time).toLocaleString()}</td>
+                        <td>${linkHtml}</td>
+                        <td><span class="status-badge ${badgeClass}">${intv.status}</span></td>
+                    </tr>
+                `;
+            });
+        }
+    }
+
+    async function loadCompanyData() {
+        const res = await fetchAPI('/api/applications/');
+        if (res.ok) {
+            let data = await res.json();
+            if (data.results !== undefined) {
+                data = data.results;
+            }
+            const tbody = document.getElementById('company-applications-list');
+            tbody.innerHTML = '';
+            
+            if (data.length === 0) {
+                tbody.innerHTML = getEmptyState('No applicants yet.', 'fa-users-slash');
+                return;
+            }
+
+            data.forEach(app => {
+                let badgeClass = 'badge-info';
+                if(app.status === 'shortlisted') badgeClass = 'badge-success';
+                if(app.status === 'rejected') badgeClass = 'badge-danger';
+                if(app.status === 'applied') badgeClass = 'badge-info';
+                
+                let eligibilityBadge = app.eligibility_status ? 
+                    '<span class="badge badge-success"><i class="fas fa-check-circle me-1"></i> Eligible</span>' : 
+                    '<span class="badge badge-danger"><i class="fas fa-times-circle me-1"></i> Not Eligible</span>';
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="fw-bold">
+                            <i class="fas fa-user-circle text-muted me-2"></i>
+                            ${app.student.user.username}
+                        </td>
+                        <td>${app.job.title}</td>
+                        <td>${eligibilityBadge}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <span class="fw-bold me-2 ${app.match_percentage > 75 ? 'text-success' : 'text-warning'}">${app.match_percentage}%</span>
+                                <div class="progress flex-grow-1" style="height: 6px;">
+                                    <div class="progress-bar ${app.match_percentage > 75 ? 'bg-success' : 'bg-warning'}" role="progressbar" style="width: ${app.match_percentage}%"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="status-badge ${badgeClass}">${app.status}</span></td>
+                        <td>
+                            <div class="btn-group">
+                                <button onclick="updateStatus(${app.id}, 'shortlisted')" class="btn btn-sm btn-outline-success" title="Shortlist"><i class="fas fa-check"></i></button>
+                                <button onclick="openScheduleModal(${app.id})" class="btn btn-sm btn-outline-primary" title="Schedule Interview"><i class="fas fa-calendar-plus"></i></button>
+                                <button onclick="updateStatus(${app.id}, 'rejected')" class="btn btn-sm btn-outline-danger" title="Reject"><i class="fas fa-times"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+    }
+
+    async function updateStatus(id, status) {
+        await fetchAPI(`/api/applications/${id}/change_status/`, {
+            method: 'POST',
+            body: JSON.stringify({ status })
+        });
+        loadCompanyData();
+    }
+
+    function openScheduleModal(appId) {
+        document.getElementById('schedule-app-id').value = appId;
+        scheduleModal.show();
+    }
+
+    async function submitSchedule() {
+        const btn = document.getElementById('submit-schedule-btn');
+        btn.innerText = 'Checking Conflicts...';
+        btn.disabled = true;
+
+        const payload = {
+            application: document.getElementById('schedule-app-id').value,
+            round_type: document.getElementById('schedule-round').value,
+            scheduled_time: document.getElementById('schedule-time').value,
+            meeting_link: document.getElementById('schedule-link').value
+        };
+
+        if (!payload.scheduled_time) {
+            alert('Please select a Date & Time.');
+            btn.innerText = 'Confirm Schedule';
+            btn.disabled = false;
+            return;
+        }
+
+        const res = await fetchAPI('/api/interviews/', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+            alert('Interview scheduled successfully! No conflicts detected.');
+            scheduleModal.hide();
+            document.getElementById('schedule-form').reset();
+        } else {
+            const errorData = await res.json();
+            alert(errorData.error || 'Failed to schedule. There might be a conflict with another interview.');
+        }
+
+        btn.innerText = 'Confirm Schedule';
+        btn.disabled = false;
+    }
+
+    loadDashboard();
+</script>
+{% endblock %}

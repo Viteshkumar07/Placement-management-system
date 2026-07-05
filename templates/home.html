@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row align-items-center mt-5">
+    <div class="col-lg-6 mb-5 mb-lg-0">
+        <h1 class="display-4 fw-bolder text-dark mb-3">
+            AI-Powered Placement <br>
+            <span class="text-primary">Management System</span>
+        </h1>
+        <p class="lead text-secondary mb-4">
+            Streamline your placement process. Students can upload their resumes, and our AI will match skills with top company requirements automatically.
+        </p>
+        <div class="d-grid gap-3 d-sm-flex justify-content-sm-start">
+            <a href="{% url 'register' %}" class="btn btn-primary btn-lg px-4 me-sm-3">Get Started</a>
+            <a href="{% url 'login' %}" class="btn btn-outline-primary btn-lg px-4">Login</a>
+        </div>
+    </div>
+    <div class="col-lg-6 text-center">
+        <div class="bg-primary bg-opacity-10 rounded-4 p-5 text-primary shadow-sm" style="height: 400px; display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-robot fa-10x"></i>
+        </div>
+    </div>
+</div>
+{% endblock %}

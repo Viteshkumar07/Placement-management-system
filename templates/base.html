@@ -1,0 +1,312 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlacePilot - Enterprise Placement System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom Design System -->
+    <link rel="stylesheet" href="{% static 'css/index.css' %}">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background-color: #f4f6f9;
+            overflow-x: hidden;
+        }
+        #wrapper {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+        }
+        #sidebar {
+            width: 250px;
+            background: #343a40;
+            color: #fff;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+        #sidebar .sidebar-header {
+            padding: 20px;
+            background: #2b3035;
+            font-size: 1.25rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        #sidebar ul.components {
+            padding: 20px 0;
+            flex-grow: 1;
+        }
+        #sidebar ul li a {
+            padding: 15px 20px;
+            font-size: 1.1em;
+            display: block;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        #sidebar ul li a:hover, #sidebar ul li.active > a {
+            color: #fff;
+            background: #0d6efd;
+            border-left: 4px solid #fff;
+        }
+        #content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        .navbar {
+            background: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            padding: 15px 20px;
+        }
+        .notification-badge {
+            position: absolute;
+            top: 0px;
+            right: 0px;
+            font-size: 0.6rem;
+        }
+        .spinner-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.7);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            display: none;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #6c757d;
+        }
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #dee2e6;
+        }
+        /* Mobile adjustments */
+        @media (max-width: 768px) {
+            #sidebar {
+                position: absolute;
+                z-index: 1000;
+                height: 100%;
+                left: -250px;
+            }
+            #sidebar.active {
+                left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="spinner" class="spinner-overlay">
+        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <div id="wrapper">
+        <!-- Sidebar -->
+        <nav id="sidebar" class="d-none">
+            <div class="sidebar-header">
+                <i class="fas fa-graduation-cap me-2 text-primary"></i> PlacePilot
+            </div>
+            <ul class="list-unstyled components" id="sidebar-menu">
+                <!-- Populated via JS -->
+            </ul>
+            <div class="p-3">
+                <button onclick="logout()" class="btn btn-outline-light w-100"><i class="fas fa-sign-out-alt me-2"></i>Logout</button>
+            </div>
+        </nav>
+
+        <!-- Page Content -->
+        <div id="content">
+            <nav class="navbar navbar-expand-lg navbar-light">
+                <div class="container-fluid">
+                    <button type="button" id="sidebarCollapse" class="btn btn-primary d-none me-3">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <a class="navbar-brand fw-bold d-none d-md-block" href="{% url 'home' %}" id="navbar-brand">PlacePilot</a>
+                    
+                    <div class="ms-auto d-flex align-items-center">
+                        <!-- Notifications -->
+                        <div class="dropdown me-3 d-none" id="notification-container">
+                            <a class="nav-link position-relative" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-bell fs-5 text-secondary"></i>
+                                <span class="position-absolute translate-middle badge rounded-pill bg-danger notification-badge d-none" id="notif-badge">
+                                    0
+                                </span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow" style="width: 300px; max-height: 400px; overflow-y: auto;" id="notif-list">
+                                <!-- Populated via JS -->
+                            </ul>
+                        </div>
+                        
+                        <!-- Profile/Auth -->
+                        <div id="nav-auth">
+                            <a class="btn btn-outline-primary btn-sm me-2" href="{% url 'login' %}">Login</a>
+                            <a class="btn btn-primary btn-sm" href="{% url 'register' %}">Register</a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <main class="p-4 flex-grow-1">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const token = localStorage.getItem('access_token');
+        const role = localStorage.getItem('role');
+        const username = localStorage.getItem('username');
+
+        // Setup Sidebar Toggle
+        document.getElementById('sidebarCollapse').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('active');
+        });
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = "{% url 'home' %}";
+        }
+
+        function showSpinner() { document.getElementById('spinner').style.display = 'flex'; }
+        function hideSpinner() { document.getElementById('spinner').style.display = 'none'; }
+
+        if (token) {
+            // Show authenticated UI elements
+            document.getElementById('sidebar').classList.remove('d-none');
+            document.getElementById('sidebarCollapse').classList.remove('d-none');
+            document.getElementById('notification-container').classList.remove('d-none');
+            document.getElementById('navbar-brand').classList.add('d-none');
+            
+            document.getElementById('nav-auth').innerHTML = `
+                <span class="text-secondary fw-bold"><i class="fas fa-user-circle me-1"></i> ${username}</span>
+            `;
+
+            const sidebarMenu = document.getElementById('sidebar-menu');
+            sidebarMenu.innerHTML = `
+                <li class="${window.location.pathname.includes('dashboard') ? 'active' : ''}">
+                    <a href="{% url 'dashboard' %}"><i class="fas fa-tachometer-alt me-2"></i> Dashboard</a>
+                </li>
+                <li class="${window.location.pathname.includes('jobs') ? 'active' : ''}">
+                    <a href="{% url 'job_board' %}"><i class="fas fa-briefcase me-2"></i> Job Board</a>
+                </li>
+            `;
+            
+            loadNotifications();
+        }
+
+        // Setup common fetch headers
+        async function fetchAPI(url, options = {}) {
+            showSpinner();
+            const headers = {
+                'Content-Type': 'application/json',
+                ...options.headers
+            };
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+            try {
+                const response = await fetch(url, { ...options, headers });
+                hideSpinner();
+                return response;
+            } catch (err) {
+                hideSpinner();
+                throw err;
+            }
+        }
+
+        async function loadNotifications() {
+            try {
+                // Not using fetchAPI to avoid spinner on background polling
+                const res = await fetch('/api/notifications/', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const unread = data.filter(n => !n.is_read);
+                    const list = document.getElementById('notif-list');
+                    const badge = document.getElementById('notif-badge');
+                    
+                    if (unread.length > 0) {
+                        badge.innerText = unread.length;
+                        badge.classList.remove('d-none');
+                    } else {
+                        badge.classList.add('d-none');
+                    }
+
+                    list.innerHTML = `<li class="p-2 d-flex justify-content-between align-items-center border-bottom">
+                                        <span class="fw-bold">Notifications</span>
+                                        <button class="btn btn-sm text-primary p-0" onclick="markAllRead()">Mark all read</button>
+                                      </li>`;
+                    
+                    if (data.length === 0) {
+                        list.innerHTML += `<li><span class="dropdown-item text-muted text-center py-3">No notifications</span></li>`;
+                    } else {
+                        data.slice(0, 5).forEach(n => {
+                            const bg = n.is_read ? '' : 'bg-light';
+                            list.innerHTML += `
+                                <li class="border-bottom ${bg}">
+                                    <a class="dropdown-item text-wrap py-2" href="#" style="font-size:0.9rem;" onclick="markRead(${n.id})">
+                                        ${n.message}
+                                        <div class="text-muted" style="font-size:0.75rem;">${new Date(n.created_at).toLocaleString()}</div>
+                                    </a>
+                                </li>
+                            `;
+                        });
+                    }
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function markAllRead() {
+            await fetch('/api/notifications/mark_all_read/', { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } });
+            loadNotifications();
+        }
+
+        async function markRead(id) {
+            await fetch(`/api/notifications/${id}/mark_read/`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } });
+            loadNotifications();
+        }
+
+        function getEmptyState(message, icon) {
+            return `
+                <tr><td colspan="100%">
+                    <div class="empty-state">
+                        <i class="fas ${icon}"></i>
+                        <h5 class="fw-bold">${message}</h5>
+                    </div>
+                </td></tr>
+            `;
+        }
+        function getEmptyStateDiv(message, icon) {
+            return `
+                <div class="col-12">
+                    <div class="empty-state bg-white rounded shadow-sm border">
+                        <i class="fas ${icon}"></i>
+                        <h5 class="fw-bold">${message}</h5>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
